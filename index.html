@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz – Παγκόσμια Ημέρα Ατόμων με Αναπηρία</title>
+  <style>
+    :root {
+      font-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Θέματα ------------------------------------------------------ */
+
+    body.light-theme {
+      background-color: #e0f4f5; /* απαλό teal */
+      color: #103034;
+    }
+
+    body.dark-theme {
+      background-color: #00434a; /* λίγο πιο ανοιχτό deep teal */
+      color: #e0f7fa;
+    }
+
+    .app-wrapper {
+      max-width: 960px;
+      margin: 1.5rem auto;
+      padding: 1.5rem 1.25rem 2rem;
+      border-radius: 1.25rem;
+      box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    body.light-theme .app-wrapper {
+      background: #f8feff;
+      border: 1px solid #7ac5c8;
+    }
+
+    body.dark-theme .app-wrapper {
+      background: rgba(0, 90, 99, 0.95);
+      border: 1px solid rgba(224, 247, 250, 0.25);
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .header-subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 0.25rem;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.25rem 5rem 0.25rem 0.9rem; /* extra δεξί padding για τα toggles */
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    body.light-theme .badge {
+      background: rgba(0, 131, 143, 0.12);
+      border: 1px solid rgba(0, 131, 143, 0.4);
+      color: #00474f;
+    }
+
+    body.dark-theme .badge {
+      background: rgba(0, 172, 193, 0.3);
+      border: 1px solid rgba(224, 247, 250, 0.5);
+      color: #e0f7fa;
+    }
+
+    /* Toggles πάνω δεξιά, κάθετα ------------------------------- */
+
+    .theme-toggle,
+    .lang-toggle {
+      position: absolute;
+      right: 0.6rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.7rem;       /* πιο μικρό font */
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .lang-toggle {
+      top: 0.55rem;
+    }
+
+    .theme-toggle {
+      top: 2.0rem;
+    }
+
+    body.light-theme .theme-toggle,
+    body.light-theme .lang-toggle {
+      background: #ffffff;
+      border-color: #7ac5c8;
+      color: #104047;
+    }
+
+    body.dark-theme .theme-toggle,
+    body.dark-theme .lang-toggle {
+      background: rgba(0, 96, 104, 0.9);
+      border-color: rgba(224, 247, 250, 0.4);
+      color: #e0f7fa;
+    }
+
+    .theme-toggle:focus-visible,
+    .lang-toggle:focus-visible {
+      outline: 3px solid #ffb300;
+      outline-offset: 2px;
+    }
+
+    /* Tabs ------------------------------------------------------ */
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin: 0.5rem 0 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    body.light-theme .tab-button {
+      border-color: #7ac5c8;
+      color: #104047;
+      background: #d3f0f2;
+    }
+
+    body.dark-theme .tab-button {
+      border-color: rgba(224, 247, 250, 0.35);
+      color: #e0f7fa;
+      background: rgba(0, 96, 104, 0.7);
+    }
+
+    .tab-button.active {
+      font-weight: 600;
+    }
+
+    body.light-theme .tab-button.active {
+      background: #00838f;
+      border-color: #006a73;
+      color: #ffffff;
+    }
+
+    body.dark-theme .tab-button.active {
+      background: #00acc1;
+      border-color: #26c6da;
+      color: #00363a;
+    }
+
+    .view {
+      margin-top: 0.5rem;
+    }
+
+    .view[hidden] {
+      display: none;
+    }
+
+    /* Quiz intro ------------------------------------------------ */
+
+    .quiz-intro {
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .quiz-intro p {
+      margin: 0.25rem 0;
+    }
+
+    /* Links ----------------------------------------------------- */
+
+    a {
+      text-decoration: underline;
+    }
+
+    body.light-theme a {
+      color: #005b8a;
+    }
+
+    body.dark-theme a {
+      color: #80d8ff;
+    }
+
+    /* Language notes (collapsible) ------------------------------ */
+
+    .language-notes {
+      margin-bottom: 1.1rem;
+      padding: 0.8rem 0.7rem;
+      border-radius: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    body.light-theme .language-notes {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 131, 143, 0.25);
+    }
+
+    body.dark-theme .language-notes {
+      background: rgba(0, 40, 45, 0.9);
+      border: 1px solid rgba(224, 247, 250, 0.25);
+    }
+
+    .language-notes summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    .language-notes summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .language-notes summary::before {
+      content: "➕ ";
+      font-size: 0.8rem;
+    }
+
+    .language-notes[open] summary::before {
+      content: "➖ ";
+    }
+
+    .bad-phrase,
+    .good-phrase {
+      font-weight: 700;
+    }
+
+    body.light-theme .bad-phrase {
+      color: #c62828;
+    }
+
+    body.dark-theme .bad-phrase {
+      color: #ff5252;
+    }
+
+    body.light-theme .good-phrase {
+      color: #2e7d32;
+    }
+
+    body.dark-theme .good-phrase {
+      color: #a5d6a7;
+    }
+
+    /* Status bar & question card -------------------------------- */
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .question-card {
+      padding: 1rem 0;
+      border-radius: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    body.light-theme .question-card {
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-theme .question-card {
+      border-top: 1px solid rgba(224, 247, 250, 0.22);
+      border-bottom: 1px solid rgba(224, 247, 250, 0.22);
+    }
+
+    #questionText {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .option-button {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition:
+        background-color 0.18s ease,
+        transform 0.08s ease,
+        box-shadow 0.12s ease,
+        border-color 0.18s ease;
+    }
+
+    body.light-theme .option-button {
+      background: #ffffff;
+      border-color: #c2e6e8;
+      color: #103034;
+    }
+
+    body.dark-theme .option-button {
+      background: rgba(224, 247, 250, 0.04);
+      border-color: rgba(224, 247, 250, 0.25);
+      color: #e0f7fa;
+    }
+
+    .option-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+    }
+
+    .option-button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .option-button:disabled {
+      cursor: default;
+      opacity: 0.96;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .option-button.correct {
+      background-color: #2e7d32;
+      border-color: #1b5e20;
+      color: #ffffff;
+    }
+
+    .option-button.incorrect {
+      background-color: #c62828;
+      border-color: #8e0000;
+      color: #ffffff;
+    }
+
+    .option-button:focus-visible {
+      outline: 3px solid #ffb300;
+      outline-offset: 2px;
+    }
+
+    .feedback {
+      margin-top: 0.75rem;
+      min-height: 3.5rem;
+      font-size: 0.95rem;
+    }
+
+    .control-row {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* Buttons --------------------------------------------------- */
+
+    .primary-btn,
+    .secondary-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    body.light-theme .primary-btn {
+      background-color: #ff9800;
+      border-color: #ef6c00;
+      color: #ffffff;
+    }
+
+    body.dark-theme .primary-btn {
+      background-color: #ffb300;
+      border-color: #ffb300;
+      color: #00363a;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    body.light-theme .secondary-btn {
+      background-color: transparent;
+      border-color: #00838f;
+      color: #006064;
+    }
+
+    body.dark-theme .secondary-btn {
+      background-color: transparent;
+      border-color: rgba(224, 247, 250, 0.4);
+      color: #e0f7fa;
+    }
+
+    .primary-btn:focus-visible,
+    .secondary-btn:focus-visible {
+      outline: 3px solid #ffb300;
+      outline-offset: 2px;
+    }
+
+    /* Ideas box ------------------------------------------------- */
+
+    .ideas {
+      margin-top: 1.1rem;
+      padding: 0.8rem 0.7rem;
+      border-radius: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    body.light-theme .ideas {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 131, 143, 0.25);
+    }
+
+    body.dark-theme .ideas {
+      background: rgba(0, 40, 45, 0.9);
+      border: 1px solid rgba(224, 247, 250, 0.25);
+    }
+
+    .ideas summary {
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    .ideas summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ideas summary::before {
+      content: "➕ ";
+      font-size: 0.8rem;
+    }
+
+    .ideas[open] summary::before {
+      content: "➖ ";
+    }
+
+    .ideas ul {
+      margin: 0.5rem 0 0.25rem 1.1rem;
+      padding: 0;
+    }
+
+    .ideas li {
+      margin-bottom: 0.2rem;
+    }
+
+    /* Worksheet & instructions ---------------------------------- */
+
+    .view-worksheet,
+    .view-instructions {
+      font-size: 0.95rem;
+    }
+
+    /* Το view του φύλλου εργασίας: πάντα λευκό, μαύρο κείμενο */
+    #worksheetView {
+      background: #ffffff;
+      color: #000000;
+      border-radius: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    #worksheetView .worksheet-section,
+    #worksheetView .worksheet-section * {
+      color: #000000;
+    }
+
+    .worksheet-header {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
+    }
+
+    .print-btn {
+      margin-bottom: 0.25rem;
+    }
+
+    .worksheet-section,
+    .instructions-section {
+      margin-bottom: 1rem;
+      padding: 0.75rem 0.75rem;
+      border-radius: 0.75rem;
+    }
+
+    /* Φύλλο εργασίας: πάντα λευκό, ΧΩΡΙΣ περίγραμμα section */
+    .worksheet-section {
+      background: #ffffff;
+      border: none;
+    }
+
+    /* Οδηγίες: ακολουθούν το θέμα */
+    body.light-theme .instructions-section {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 131, 143, 0.25);
+    }
+
+    body.dark-theme .instructions-section {
+      background: rgba(0, 40, 45, 0.9);
+      border: 1px solid rgba(224, 247, 250, 0.25);
+    }
+
+    .worksheet-section h2,
+    .instructions-section h2 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+
+    .ws-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ws-label {
+      min-width: 140px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .line-box {
+      flex: 1 1 150px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+      min-height: 1.4rem;
+    }
+
+    .line-box-block {
+      border: 1px solid rgba(0, 0, 0, 0.6);
+      border-radius: 0.35rem;
+      width: 100%;
+      min-height: 3rem;
+      margin: 0.2rem 0 0.5rem;
+    }
+
+    #worksheetView .line-box,
+    #worksheetView .line-box-block {
+      border-color: rgba(0, 0, 0, 0.6);
+    }
+
+    .worksheet-question {
+      margin-top: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .worksheet-question p {
+      margin: 0.25rem 0;
+    }
+
+    .ws-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    .ws-table th,
+    .ws-table td {
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      padding: 0.25rem 0.4rem;
+      vertical-align: top;
+    }
+
+    .ws-table th {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .ws-small-note {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 0.25rem;
+      color: #333333;
+    }
+
+    .page-footer {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    @media (min-width: 768px) {
+      h1 {
+        font-size: 1.3rem;
+      }
+      .quiz-intro {
+        font-size: 1rem;
+      }
+      #questionText {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* Print: τυπώνει μόνο το Φύλλο εργασίας --------------------- */
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .theme-toggle,
+      .lang-toggle,
+      .tabs,
+      .quiz-intro,
+      .language-notes,
+      .status-bar,
+      .question-card,
+      .ideas,
+      .view-instructions {
+        display: none !important;
+      }
+
+      .view-worksheet {
+        display: block !important;
+      }
+
+      .worksheet-header {
+        justify-content: flex-start;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .app-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      #worksheetView {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      .worksheet-section {
+        background: #ffffff !important;
+        border: none !important;
+      }
+
+      .line-box,
+      .line-box-block,
+      .ws-table th,
+      .ws-table td {
+        border-color: #000000 !important;
+      }
+
+      .page-footer {
+        color: #000000 !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="dark-theme">
+  <div class="app-wrapper" role="main">
+    <header>
+      <div class="title-group">
+        <div class="badge"></div>
+        <h1></h1>
+        <p class="header-subtitle"></p>
+      </div>
+      <button id="themeToggle" type="button" class="theme-toggle" aria-label="Εναλλαγή φωτεινού/σκοτεινού φόντου">
+        🌗 Εναλλαγή φόντου
+      </button>
+      <button id="langToggle" type="button" class="lang-toggle" aria-label="Αλλαγή γλώσσας Ελληνικά / English">
+        🌍 Ελληνικά / English
+      </button>
+    </header>
+
+    <nav class="tabs" aria-label="Επιλογή προβολής">
+      <button id="tabQuiz" type="button" class="tab-button active">Quiz</button>
+      <button id="tabWorksheet" type="button" class="tab-button">Φύλλο εργασίας</button>
+      <button id="tabInstructions" type="button" class="tab-button">Οδηγίες</button>
+    </nav>
+
+    <!-- ΠΡΟΒΟΛΗ QUIZ -->
+    <div id="quizView" class="view view-quiz">
+      <section class="quiz-intro" aria-label="Εισαγωγή στο quiz" id="quizIntro"></section>
+
+      <details class="language-notes" aria-label="Πολιτικά ορθή γλώσσα για την αναπηρία" id="languageNotes">
+        <summary id="languageNotesSummary"></summary>
+        <div class="language-content" id="languageNotesBody"></div>
+      </details>
+
+      <section class="status-bar" aria-label="Κατάσταση quiz">
+        <span id="questionCounter"></span>
+        <span id="scoreDisplay"></span>
+      </section>
+
+      <section class="question-card" aria-live="polite">
+        <h2 id="questionText">Φόρτωση ερώτησης...</h2>
+        <div id="optionsContainer" class="options"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+        <div class="control-row">
+          <button id="restartButton" type="button" class="secondary-btn" style="display:none;">
+            🔁 Ξεκίνα ξανά
+          </button>
+          <button id="nextButton" type="button" class="primary-btn" disabled>
+          </button>
+        </div>
+      </section>
+
+      <details class="ideas" id="ideasBox">
+        <summary id="ideasSummary"></summary>
+        <div id="ideasBody"></div>
+      </details>
+    </div>
+
+    <!-- ΠΡΟΒΟΛΗ ΦΥΛΛΟΥ ΕΡΓΑΣΙΑΣ -->
+    <div id="worksheetView" class="view view-worksheet" hidden>
+      <div class="worksheet-header">
+        <button id="printWorksheetBtn" type="button" class="primary-btn print-btn">
+        </button>
+      </div>
+
+      <section class="worksheet-section">
+        <h2 id="ws1_title"></h2>
+        <div class="ws-row">
+          <span class="ws-label" id="ws1_label_name"></span>
+          <div class="line-box"></div>
+        </div>
+        <div class="ws-row">
+          <span class="ws-label" id="ws1_label_class"></span>
+          <div class="line-box"></div>
+        </div>
+        <div class="ws-row">
+          <span class="ws-label" id="ws1_label_group"></span>
+          <div class="line-box"></div>
+        </div>
+        <div class="ws-row">
+          <span class="ws-label" id="ws1_label_date"></span>
+          <div class="line-box"></div>
+        </div>
+      </section>
+
+      <section class="worksheet-section">
+        <h2 id="ws2_title"></h2>
+
+        <div class="worksheet-question">
+          <p id="ws_q1_text"></p>
+          <p>1)</p>
+          <div class="line-box"></div>
+          <p>2)</p>
+          <div class="line-box"></div>
+          <p>3)</p>
+          <div class="line-box"></div>
+        </div>
+
+        <div class="worksheet-question">
+          <p id="ws_q2_text"></p>
+          <p><em id="ws_q2_obst1_label"></em></p>
+          <div class="line-box-block"></div>
+          <p><em id="ws_q2_why1_label"></em></p>
+          <div class="line-box-block"></div>
+
+          <p><em id="ws_q2_obst2_label"></em></p>
+          <div class="line-box-block"></div>
+          <p><em id="ws_q2_why2_label"></em></p>
+          <div class="line-box-block"></div>
+        </div>
+
+        <div class="worksheet-question">
+          <p id="ws_q3_text"></p>
+          <p id="ws_q3_way1_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q3_way2_label"></p>
+          <div class="line-box-block"></div>
+        </div>
+      </section>
+
+      <section class="worksheet-section">
+        <h2 id="ws3_title"></h2>
+
+        <div class="worksheet-question">
+          <p id="ws_q4_text"></p>
+
+          <table class="ws-table">
+            <thead>
+              <tr>
+                <th id="ws_q4_th1"></th>
+                <th id="ws_q4_th2"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>«Ο καημένος ο ανάπηρος συμμαθητής μας»</td>
+                <td>
+                  <div class="line-box-block"></div>
+                </td>
+              </tr>
+              <tr>
+                <td>«Είναι καθηλωμένος σε καροτσάκι»</td>
+                <td>
+                  <div class="line-box-block"></div>
+                </td>
+              </tr>
+              <tr>
+                <td>«Κανονικός άνθρωπος»</td>
+                <td>
+                  <div class="line-box-block"></div>
+                </td>
+              </tr>
+              <tr>
+                <td>«Το παιδί με πρόβλημα»</td>
+                <td>
+                  <div class="line-box-block"></div>
+                </td>
+              </tr>
+              <tr>
+                <td>«Αυτός είναι αυτιστικός, άστον»</td>
+                <td>
+                  <div class="line-box-block"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="worksheet-question">
+          <p id="ws_q5_text"></p>
+          <p><em id="ws_q5_phrase_label"></em></p>
+          <div class="line-box"></div>
+          <p><em id="ws_q5_explain_label"></em></p>
+          <div class="line-box-block"></div>
+          <div class="line-box-block"></div>
+        </div>
+      </section>
+
+      <section class="worksheet-section">
+        <h2 id="ws4_title"></h2>
+
+        <div class="worksheet-question">
+          <p id="ws_q6_text"></p>
+          <p id="ws_q6_line1_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q6_line2_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q6_line3_label"></p>
+          <div class="line-box-block"></div>
+        </div>
+
+        <div class="worksheet-question">
+          <p id="ws_q7_text"></p>
+          <p id="ws_q7_line1_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q7_line2_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q7_line3_label"></p>
+          <div class="line-box-block"></div>
+        </div>
+
+        <div class="worksheet-question">
+          <p id="ws_q8_text"></p>
+          <p id="ws_q8_action1_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q8_action2_label"></p>
+          <div class="line-box-block"></div>
+          <p id="ws_q8_action3_label"></p>
+          <div class="line-box-block"></div>
+        </div>
+      </section>
+
+      <section class="worksheet-section">
+        <h2 id="ws5_title"></h2>
+        <div class="worksheet-question">
+          <p id="ws_q9_text1"></p>
+          <p id="ws_q9_text2"></p>
+          <p><em id="ws_q9_prompt"></em></p>
+          <div class="line-box-block"></div>
+          <div class="line-box-block"></div>
+        </div>
+        <p class="ws-small-note" id="ws_note"></p>
+      </section>
+    </div>
+
+    <!-- ΠΡΟΒΟΛΗ ΟΔΗΓΙΩΝ ΓΙΑ ΕΚΠΑΙΔΕΥΤΙΚΟΥΣ -->
+    <div id="instructionsView" class="view view-instructions" hidden>
+      <section class="instructions-section" id="instructionsSection">
+        <!-- Γεμίζει από JS ανά γλώσσα -->
+      </section>
+    </div>
+
+    <footer id="pageFooter" class="page-footer"></footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      let currentLang = 'el';
+
+      const quizData = {
+        el: [
+          {
+            question: `Ποιος είναι ο βασικός στόχος της Παγκόσμιας Ημέρας Ατόμων με Αναπηρία;`,
+            options: [
+              `Να λυπηθούμε τα άτομα με αναπηρία.`,
+              `Να προωθήσουμε την κατανόηση των θεμάτων αναπηρίας και τα δικαιώματα των ατόμων με αναπηρία.`,
+              `Να διοργανώνουμε μόνο φιλανθρωπικές εκδηλώσεις.`
+            ],
+            correct: 1,
+            explanation: `Η ημέρα αυτή μάς θυμίζει ότι τα άτομα με αναπηρία έχουν τα ίδια δικαιώματα με όλους και χρειάζονται ίσες ευκαιρίες στην εκπαίδευση, την εργασία, την υγεία και την κοινωνική ζωή.`
+          },
+          {
+            question: `Ποιος είναι ο πιο σύγχρονος και σεβαστικός τρόπος να μιλάμε;`,
+            options: [
+              `«Άτομα με ειδικές ανάγκες».`,
+              `«Άτομα με αναπηρία».`,
+              `«Ανάπηροι» ή «καημένοι».`
+            ],
+            correct: 1,
+            explanation: `Ο όρος «άτομα με αναπηρία» βάζει πρώτα τον άνθρωπο και όχι τη διάγνωση. Αποφεύγουμε λέξεις που μειώνουν ή λυπούν, όπως «καημένος/η» ή «χαζός/ή».`
+          },
+          {
+            question: `Ποιο από τα παρακάτω είναι παράδειγμα εμποδίου στην καθημερινότητα ενός ατόμου που χρησιμοποιεί αναπηρικό αμαξίδιο στην Ελλάδα;`,
+            options: [
+              `Πολλά πεζοδρόμια χωρίς ράμπες και με παρκαρισμένα αυτοκίνητα πάνω τους.`,
+              `Πεζόδρομος με ράμπες, χαμηλά κράσπεδα και καθαρό διάδρομο.`,
+              `Ανελκυστήρας που λειτουργεί κανονικά σε κάθε σταθμό.`
+            ],
+            correct: 0,
+            explanation: `Στενά, κατεστραμμένα ή κατειλημμένα πεζοδρόμια κάνουν τη μετακίνηση με αμαξίδιο ή μπαστούνι πολύ δύσκολη ή επικίνδυνη. Η προσβασιμότητα αφορά τον τρόπο που φτιάχνουμε τους δημόσιους χώρους.`
+          },
+          {
+            question: `Ένας/Μια συμμαθητής/τρια με βαρηκοΐα στην τάξη...`,
+            options: [
+              `Δεν μπορεί να συμμετέχει καθόλου στο μάθημα.`,
+              `Μπορεί να συμμετέχει αν προσαρμόσουμε τον τρόπο που μιλάμε και χρησιμοποιήσουμε βοηθητικά μέσα (γραφή στον πίνακα, οπτικό υλικό κτλ.).`,
+              `Πρέπει να κάθεται πάντα μόνος/η του για να μην «ενοχλείται».`
+            ],
+            correct: 1,
+            explanation: `Η σωστή θέση στην τάξη, το να μιλάμε καθαρά, να γράφουμε στον πίνακα ή να χρησιμοποιούμε υπότιτλους και οπτικά βοηθήματα μπορεί να κάνει τεράστια διαφορά στη συμμετοχή.`
+          },
+          {
+            question: `Τι σημαίνει πραγματικά «προσβάσιμο σχολείο»;`,
+            options: [
+              `Αρκεί να υπάρχει μία ράμπα στην κεντρική είσοδο.`,
+              `Υπάρχουν ράμπες, ανελκυστήρας όπου χρειάζεται, κατάλληλες τουαλέτες, ξεκάθαρη σήμανση και ψηφιακό υλικό προσβάσιμο για όλους.`,
+              `Τα άτομα με αναπηρία απαλλάσσονται από όλες τις εργασίες για να «μην κουράζονται».`
+            ],
+            correct: 1,
+            explanation: `Ένα προσβάσιμο σχολείο φροντίζει για την πρόσβαση σε όλους τους χώρους (αίθουσες, αυλή, τουαλέτες) και στο μάθημα (σημειώσεις, πλατφόρμες, εξετάσεις), ώστε όλοι να μπορούν να συμμετέχουν ισότιμα.`
+          },
+          {
+            question: `Όταν βλέπεις έναν συμμαθητή ή μια συμμαθήτρια με αναπηρία να δυσκολεύεται...`,
+            options: [
+              `Τον/την κοιτάς επίμονα ή τον/την τραβάς βίντεο για «πλάκα».`,
+              `Κάνεις ότι δεν βλέπεις, για να «μην τον/την ενοχλήσεις».`,
+              `Προσφέρεις βοήθεια, αλλά πρώτα ρωτάς: «Θες κάπως να βοηθήσω;».`
+            ],
+            correct: 2,
+            explanation: `Πάντα ρωτάμε πριν βοηθήσουμε και σεβόμαστε την απάντηση. Δεν αγγίζουμε αμαξίδιο, μπαστούνι ή άλλο βοηθητικό μέσο χωρίς άδεια και δεν εκθέτουμε κανέναν σε κοινή θέα ή σε βίντεο.`
+          },
+          {
+            question: `Τι ισχύει για την «ένταξη» ή «συμπερίληψη» ατόμων με αναπηρία;`,
+            options: [
+              `Είναι ευθύνη μόνο των ειδικών εκπαιδευτικών.`,
+              `Είναι υπόθεση όλης της σχολικής κοινότητας και της κοινωνίας.`,
+              `Αφορά μόνο τα άτομα με κινητική αναπηρία.`
+            ],
+            correct: 1,
+            explanation: `Η συμπερίληψη αφορά τις στάσεις, τη γλώσσα, τους κανόνες, τις δραστηριότητες όλου του σχολείου: εκπαιδευτικών, μαθητών, γονέων και διοίκησης.`
+          },
+          {
+            question: `Ποιο παράδειγμα δείχνει ότι σεβόμαστε την ιδιωτικότητα ενός ατόμου με αναπηρία;`,
+            options: [
+              `Ρωτάμε δυνατά μπροστά σε όλους «τι έχεις;» και επιμένουμε να μάθουμε λεπτομέρειες.`,
+              `Πιάνουμε το μπαστούνι ή το αμαξίδιό του χωρίς να ρωτήσουμε.`,
+              `Μιλάμε πρώτα στο ίδιο το άτομο, ρωτάμε αν θέλει να μοιραστεί κάτι και δεν πιέζουμε για προσωπικές πληροφορίες.`
+            ],
+            correct: 2,
+            explanation: `Η αναπηρία είναι μέρος της ταυτότητας ενός ανθρώπου, αλλά αυτό δεν σημαίνει ότι οφείλει να εξηγεί σε όλους τη διάγνωση του. Σεβόμαστε το δικαίωμα στην ιδιωτικότητα.`
+          },
+          {
+            question: `Ποιο από τα παρακάτω είναι παράδειγμα θετικής δράσης ευαισθητοποίησης στο σχολείο;`,
+            options: [
+              `Οργανώνουμε στην τάξη προβολή βίντεο ή μαρτυριών ατόμων με αναπηρία (με τη συγκατάθεσή τους) και συζήτηση για τα δικαιώματα και τα εμπόδια που συναντούν.`,
+              `Κάνουμε διαγωνισμό «ποιος είναι ο πιο δυνατός» και γελάμε με όσους δεν τα καταφέρνουν.`,
+              `Ζητάμε από μαθητή με αναπηρία να εξηγήσει υποχρεωτικά μπροστά σε όλους την προσωπική του ιστορία.`
+            ],
+            correct: 0,
+            explanation: `Οι δράσεις ευαισθητοποίησης πρέπει να γίνονται με σεβασμό, χωρίς έκθεση ή πίεση σε κάποιο άτομο. Μπορούν να περιλαμβάνουν υλικό, καλεσμένους ομιλητές, παιχνίδια ρόλων ή εργασίες.`
+          },
+          {
+            question: `Τι προστατεύει η Σύμβαση του ΟΗΕ για τα Δικαιώματα των Ατόμων με Αναπηρία;`,
+            options: [
+              `Το «δικαίωμα» των ατόμων με αναπηρία να μένουν κλεισμένα στο σπίτι και να μη συμμετέχουν στην κοινωνία.`,
+              `Το δικαίωμα σε ισότιμη πρόσβαση στην εκπαίδευση, στην εργασία, στην υγεία, στις μετακινήσεις και στη δημόσια ζωή.`,
+              `Το να έχουν πάντα προτεραιότητα σε όλα, ανεξάρτητα από την κατάσταση των άλλων ανθρώπων.`
+            ],
+            correct: 1,
+            explanation: `Η Σύμβαση ζητά από κάθε κράτος να εξασφαλίζει ίσες ευκαιρίες και να αφαιρεί τα εμπόδια που αποκλείουν τα άτομα με αναπηρία από την εκπαίδευση, την εργασία, την πληροφορία και τη συμμετοχή στις αποφάσεις.`
+          },
+          {
+            question: `Ποιο από τα παρακάτω δείχνει ότι αναγνωρίζουμε και τις «αόρατες» αναπηρίες;`,
+            options: [
+              `Λέμε ότι κάποιος δεν έχει αναπηρία επειδή δεν χρησιμοποιεί αμαξίδιο ή μπαστούνι.`,
+              `Θυμόμαστε ότι υπάρχουν και αναπηρίες που δεν φαίνονται, όπως μαθησιακές δυσκολίες, χρόνια νοσήματα ή δυσκολίες ψυχικής υγείας.`,
+              `Θεωρούμε υπερβολή όταν κάποιος ζητά προσαρμογές χωρίς να «φαίνεται» κάτι.`
+            ],
+            correct: 1,
+            explanation: `Πολλές αναπηρίες δεν είναι ορατές. Αυτό δεν σημαίνει ότι δεν είναι πραγματικές ή δεν χρειάζονται υποστήριξη και λογικές προσαρμογές.`
+          },
+          {
+            question: `Ποιο είναι παράδειγμα εμποδίου για άτομο με τύφλωση ή χαμηλή όραση στην πόλη;`,
+            options: [
+              `Πινακίδες με καθαρά μεγάλα γράμματα και καλή αντίθεση.`,
+              `Διαδρομές με οδηγούς όδευσης τυφλών και ηχητικά σήματα στους φωτεινούς σηματοδότες.`,
+              `Σπασμένα πεζοδρόμια χωρίς ανάγλυφες λωρίδες και χωρίς ηχητική ενημέρωση στις διαβάσεις.`
+            ],
+            correct: 2,
+            explanation: `Οι οδηγοί όδευσης τυφλών και τα ηχητικά σήματα βοηθούν την ασφαλή μετακίνηση. Όταν λείπουν ή είναι κατεστραμμένα, δημιουργούνται σοβαρά εμπόδια.`
+          },
+          {
+            question: `Ποια ψηφιακή πρακτική βοηθά την προσβασιμότητα για όλους;`,
+            options: [
+              `Ανεβάζουμε μόνο εικόνες με κείμενο χωρίς περιγραφή.`,
+              `Χρησιμοποιούμε υπότιτλους σε βίντεο και περιγραφή εναλλακτικού κειμένου (alt text) στις εικόνες.`,
+              `Χρησιμοποιούμε πολύ μικρά γράμματα και χαμηλή αντίθεση για «να είναι πιο όμορφο».`
+            ],
+            correct: 1,
+            explanation: `Υπότιτλοι, ξεκάθαρες γραμματοσειρές και alt text βοηθούν άτομα με βαρηκοΐα, χαμηλή όραση ή όσους χρησιμοποιούν αναγνώστες οθόνης.`
+          },
+          {
+            question: `Ένας/Μια μαθητής/τρια με μαθησιακή δυσκολία (π.χ. δυσλεξία) στην τάξη...`,
+            options: [
+              `Χρειάζεται απλώς να «προσπαθήσει περισσότερο».`,
+              `Μπορεί να βοηθηθεί με περισσότερο χρόνο, σημειώσεις σε απλή γλώσσα και πολυτροπικό υλικό (ήχος, εικόνα, κείμενο).`,
+              `Δεν μπορεί να συνεχίσει το σχολείο κανονικά.`
+            ],
+            correct: 1,
+            explanation: `Οι μαθησιακές δυσκολίες δεν σημαίνουν χαμηλή νοημοσύνη. Σημαίνουν ότι χρειάζονται κατάλληλες διδακτικές προσαρμογές για να δείξει ο μαθητής τις ικανότητές του.`
+          },
+          {
+            question: `Τι σημαίνει συμπεριληπτική εκπαίδευση;`,
+            options: [
+              `Όλα τα παιδιά με αναπηρία μένουν σε ξεχωριστά σχολεία μακριά από τα άλλα παιδιά.`,
+              `Τα σχολεία προσαρμόζονται ώστε μαθητές με και χωρίς αναπηρία να μαθαίνουν μαζί, με την υποστήριξη που χρειάζεται ο καθένας.`,
+              `Οι μαθητές με αναπηρία παρακολουθούν μόνο κάποια «εύκολα» μαθήματα.`
+            ],
+            correct: 1,
+            explanation: `Η συμπερίληψη σημαίνει κοινό σχολείο για όλους με διαφορές στη διδασκαλία, στην αξιολόγηση και στην υποστήριξη, όχι αποκλεισμό.`
+          },
+          {
+            question: `Ποιο από τα παρακάτω είναι στερεότυπο για τα άτομα με αναπηρία;`,
+            options: [
+              `Πιστεύουμε ότι τα άτομα με αναπηρία είναι είτε «ήρωες» είτε «βάρος» για την κοινωνία.`,
+              `Αναγνωρίζουμε ότι κάθε άτομο έχει διαφορετικές ικανότητες, ενδιαφέροντα και προσωπικότητα.`,
+              `Ρωτάμε πώς μπορούμε να κάνουμε έναν χώρο πιο προσβάσιμο.`
+            ],
+            correct: 0,
+            explanation: `Τα άτομα με αναπηρία δεν είναι ούτε υπεράνθρωποι ούτε καημένοι. Είναι άνθρωποι με διαφορετικές ανάγκες και δικαιώματα, όπως όλοι.`
+          },
+          {
+            question: `Ποια φράση είναι πιο σεβαστική;`,
+            options: [
+              `«Ο καημένος ο ανάπηρος συμμαθητής μας».`,
+              `«Το παιδί με πρόβλημα».`,
+              `«Ο συμμαθητής μας, άτομο με αναπηρία, που συμμετέχει κανονικά στην τάξη».`
+            ],
+            correct: 2,
+            explanation: `Αποφεύγουμε λέξεις όπως «καημένος», «πρόβλημα». Βάζουμε πρώτα τον άνθρωπο και ύστερα, αν χρειάζεται, αναφέρουμε ότι έχει αναπηρία.`
+          },
+          {
+            question: `Ένας/Μια συμμαθητής/τρια στο φάσμα του αυτισμού μπορεί να δυσκολεύεται...`,
+            options: [
+              `Μόνο αν δεν διαβάζει αρκετά.`,
+              `Από πολύ δυνατούς θορύβους, έντονα φώτα ή απρόβλεπτες αλλαγές στο πρόγραμμα.`,
+              `Να μάθει οτιδήποτε στο σχολείο.`
+            ],
+            correct: 1,
+            explanation: `Κάποιοι άνθρωποι στο φάσμα του αυτισμού είναι πιο ευαίσθητοι σε ήχους, φώτα ή αλλαγές. Μπορούμε να βοηθήσουμε με πιο ήρεμο περιβάλλον και σαφείς εξηγήσεις.`
+          },
+          {
+            question: `Αν διαπιστώσουμε ότι ένας χώρος του σχολείου δεν είναι προσβάσιμος για συμμαθητή/τρια με αναπηρία...`,
+            options: [
+              `Λέμε ότι «έτσι είναι το κτίριο, δεν αλλάζει».`,
+              `Το γελάμε και λέμε ότι «δεν πειράζει, θα μείνει κάτω».`,
+              `Συζητάμε με τους εκπαιδευτικούς και τη διεύθυνση και προτείνουμε λύσεις, όπως ράμπες, αλλαγή αίθουσας ή τεχνικές βελτιώσεις.`
+            ],
+            correct: 2,
+            explanation: `Η προσβασιμότητα είναι ευθύνη της πολιτείας και του σχολείου, αλλά και οι μαθητές μπορούν να διεκδικούν αλλαγές και βελτιώσεις με σεβασμό.`
+          },
+          {
+            question: `Ποιος είναι ένας απλός τρόπος να είμαστε σύμμαχοι των ατόμων με αναπηρία στην καθημερινή ζωή;`,
+            options: [
+              `Μιλώντας πάντα εμείς αντί για εκείνους, για να «τους βοηθήσουμε».`,
+              `Ακούγοντας τι χρειάζονται, σεβόμενοι τις επιλογές τους και στηρίζοντας πρωτοβουλίες για δικαιώματα και προσβασιμότητα.`,
+              `Κάνοντας πως δεν τους βλέπουμε για να «μην τους φέρνουμε σε δύσκολη θέση».`
+            ],
+            correct: 1,
+            explanation: `Σύμμαχος σημαίνει να ακούμε, να σεβόμαστε και να στεκόμαστε δίπλα όταν χρειάζεται, όχι να αποφασίζουμε στη θέση των άλλων ή να τους αγνοούμε.`
+          }
+        ],
+
+        /* English version ---------------------------------------- */
+        en: [
+          {
+            question: `What is the main aim of the International Day of Persons with Disabilities?`,
+            options: [
+              `To feel sorry for disabled people.`,
+              `To promote understanding of disability issues and the rights of persons with disabilities.`,
+              `To organise only charity events.`
+            ],
+            correct: 1,
+            explanation: `The day reminds us that disabled people have the same rights as everyone else and need equal opportunities in education, work, health and social life.`
+          },
+          {
+            question: `Which is the most respectful and up-to-date way to speak?`,
+            options: [
+              `“People with special needs”.`,
+              `“Persons with disabilities”.`,
+              `“The disabled” or “poor things”.`
+            ],
+            correct: 1,
+            explanation: `The phrase “persons with disabilities” puts the person first and not the diagnosis. We avoid words that pity or insult, such as “poor” or “stupid”.`
+          },
+          {
+            question: `Which of the following is an example of a barrier in everyday life for a wheelchair user in Greece?`,
+            options: [
+              `Many pavements without ramps and with cars parked on them.`,
+              `A pedestrian street with ramps, low curbs and a clear path.`,
+              `A lift that works properly at every station.`
+            ],
+            correct: 0,
+            explanation: `Narrow, broken or blocked pavements make moving with a wheelchair or a cane very difficult or dangerous. Accessibility is about how we design public spaces.`
+          },
+          {
+            question: `A classmate with hearing loss in the classroom...`,
+            options: [
+              `cannot take part in the lesson at all.`,
+              `can take part if we adjust the way we speak and use support such as writing on the board and visual material.`,
+              `must always sit alone so they are not “disturbed”.`
+            ],
+            correct: 1,
+            explanation: `Good seating, speaking clearly, writing key words on the board and using subtitles or visual aids can make a huge difference.`
+          },
+          {
+            question: `What does an “accessible school” really mean?`,
+            options: [
+              `It is enough to have one ramp at the main entrance.`,
+              `There are ramps, lifts where needed, suitable toilets, clear signs and digital material that is accessible to everyone.`,
+              `Disabled students are excused from all tasks so that they “don’t get tired”.`
+            ],
+            correct: 1,
+            explanation: `An accessible school takes care of access to all spaces (classrooms, yard, toilets) and to learning (notes, platforms, exams) so that everyone can participate equally.`
+          },
+          {
+            question: `When you see a disabled classmate struggling...`,
+            options: [
+              `you stare or film them “for fun”.`,
+              `you pretend you don’t see them so you “don’t bother them”.`,
+              `you offer help, but first you ask: “Would you like me to help?”`
+            ],
+            correct: 2,
+            explanation: `We always ask before helping and respect the answer. We don’t touch a wheelchair, cane or other aid without permission and we never expose someone in videos or photos.`
+          },
+          {
+            question: `What is true about “inclusion” of persons with disabilities?`,
+            options: [
+              `It is only the responsibility of special education teachers.`,
+              `It is the responsibility of the whole school community and society.`,
+              `It only concerns people with physical disabilities.`
+            ],
+            correct: 1,
+            explanation: `Inclusion is about attitudes, language, rules and activities of the whole school: teachers, students, parents and management.`
+          },
+          {
+            question: `Which example shows respect for a disabled person’s privacy?`,
+            options: [
+              `We ask loudly in front of everyone “What do you have?” and insist on details.`,
+              `We grab their cane or wheelchair without asking.`,
+              `We speak first to the person, ask if they want to share anything and do not push for personal information.`
+            ],
+            correct: 2,
+            explanation: `Disability is part of someone’s identity but they do not have to explain their diagnosis to everyone. We respect the right to privacy.`
+          },
+          {
+            question: `Which of the following is a positive awareness-raising action at school?`,
+            options: [
+              `We show videos or testimonies of disabled people (with their consent) and discuss their rights and the barriers they face.`,
+              `We organise a “who is the strongest” contest and laugh at those who can’t do it.`,
+              `We force a disabled student to explain their personal story in front of the class.`
+            ],
+            correct: 0,
+            explanation: `Awareness activities must be respectful and never pressure or expose anyone. They can include media, guest speakers, role-plays or projects.`
+          },
+          {
+            question: `What does the UN Convention on the Rights of Persons with Disabilities protect?`,
+            options: [
+              `The “right” of disabled people to stay at home and not take part in society.`,
+              `The right to equal access to education, work, health care, transport and public life.`,
+              `The right to always have priority over everyone else.`
+            ],
+            correct: 1,
+            explanation: `The Convention asks states to ensure equal opportunities and to remove barriers that exclude persons with disabilities from education, work, information and decision-making.`
+          },
+          {
+            question: `Which of the following shows that we recognise “invisible” disabilities as well?`,
+            options: [
+              `We say that someone has no disability because they don’t use a wheelchair or cane.`,
+              `We remember that there are disabilities that cannot be seen, such as learning difficulties, chronic illnesses or mental health difficulties.`,
+              `We think it is exaggeration when someone asks for accommodations without anything “showing”.`
+            ],
+            correct: 1,
+            explanation: `Many disabilities are not visible. That does not mean they are not real or that they do not need support and reasonable adjustments.`
+          },
+          {
+            question: `Which is a barrier for a blind person or a person with low vision in the city?`,
+            options: [
+              `Signs with large clear letters and good contrast.`,
+              `Tactile paving and audible signals at traffic lights.`,
+              `Broken pavements without tactile paving and without audible information at crossings.`
+            ],
+            correct: 2,
+            explanation: `Tactile paving and audible signals support safe movement. When they are missing or damaged, serious barriers appear.`
+          },
+          {
+            question: `Which digital practice improves accessibility for everyone?`,
+            options: [
+              `We upload only images with text and no description.`,
+              `We use subtitles in videos and alternative text (alt text) for images.`,
+              `We use very small font and low contrast “because it looks nicer”.`
+            ],
+            correct: 1,
+            explanation: `Subtitles, clear fonts and alt text help people with hearing loss, low vision or those who use screen readers.`
+          },
+          {
+            question: `A student with a learning difficulty (e.g. dyslexia) in class...`,
+            options: [
+              `just needs to “try harder”.`,
+              `can be supported with extra time, simplified language notes and multimodal material (audio, image, text).`,
+              `cannot continue at school normally.`
+            ],
+            correct: 1,
+            explanation: `Learning difficulties do not mean low intelligence. They mean that the student needs appropriate teaching adaptations to show their abilities.`
+          },
+          {
+            question: `What does inclusive education mean?`,
+            options: [
+              `All disabled children stay in separate schools away from other children.`,
+              `Schools adapt so that students with and without disabilities learn together, with the support each one needs.`,
+              `Disabled students only attend some “easy” subjects.`
+            ],
+            correct: 1,
+            explanation: `Inclusion means one common school for everyone, with differences in teaching, assessment and support, not exclusion.`
+          },
+          {
+            question: `Which of the following is a stereotype about disabled people?`,
+            options: [
+              `We believe that disabled people are either “heroes” or a “burden” to society.`,
+              `We recognise that each person has different abilities, interests and personality.`,
+              `We ask how we can make a space more accessible.`
+            ],
+            correct: 0,
+            explanation: `Disabled people are neither super-heroes nor “poor things”. They are people with different needs and rights, like everyone else.`
+          },
+          {
+            question: `Which phrase is more respectful?`,
+            options: [
+              `“The poor disabled classmate”.`,
+              `“The child with a problem”.`,
+              `“Our classmate, a person with a disability, who participates in the class like everyone else”.`
+            ],
+            correct: 2,
+            explanation: `We avoid words like “poor” or “problem”. We put the person first and only mention disability when needed.`
+          },
+          {
+            question: `A classmate on the autism spectrum may find it difficult...`,
+            options: [
+              `only if they do not study enough.`,
+              `when there are very loud noises, bright lights or sudden changes in the timetable.`,
+              `to learn anything at school.`
+            ],
+            correct: 1,
+            explanation: `Some autistic people are more sensitive to sounds, lights or changes. We can help with a calmer environment and clear explanations.`
+          },
+          {
+            question: `If we discover that a space at school is not accessible for a disabled classmate...`,
+            options: [
+              `we say “that’s how the building is, it can’t change”.`,
+              `we laugh and say “never mind, they can stay downstairs”.`,
+              `we talk with teachers and the head teacher and suggest solutions such as ramps, changing classroom or technical improvements.`
+            ],
+            correct: 2,
+            explanation: `Accessibility is a responsibility of the state and the school, but students can also claim changes and improvements respectfully.`
+          },
+          {
+            question: `What is one simple way to be an ally to disabled people in everyday life?`,
+            options: [
+              `By always speaking for them so that we “help” them.`,
+              `By listening to what they need, respecting their choices and supporting actions for rights and accessibility.`,
+              `By pretending we don’t see them so we “don’t embarrass them”.`
+            ],
+            correct: 1,
+            explanation: `Being an ally means listening, respecting and standing by people when needed, not deciding for them or ignoring them.`
+          }
+        ]
+      };
+
+      const uiTexts = {
+        el: {
+          badgeText: `3 Δεκεμβρίου · Παγκόσμια Ημέρα Ατόμων με Αναπηρία`,
+          headerTitle: `Quiz για την Αναπηρία, την Ισότητα και την Ένταξη`,
+          headerSubtitle: `Κάνε το quiz, συζήτησε με την τάξη σου και σκέψου πώς μπορούμε να κάνουμε την κοινωνία πιο δίκαιη και προσβάσιμη για όλους.`,
+          tabQuiz: `Quiz`,
+          tabWorksheet: `Φύλλο εργασίας`,
+          tabInstructions: `Οδηγίες`,
+          printBtn: `🖨 Εκτύπωση / Αποθήκευση σε PDF`,
+          themeToggleLabel: `Εναλλαγή φωτεινού/σκοτεινού φόντου`,
+          langToggleLabel: `Αλλαγή γλώσσας Ελληνικά / English`,
+          langToggleText: `🌍 Ελληνικά / English`,
+          quizIntroHTML: `
+            <p>
+              Η αναπηρία δεν είναι «πρόβλημα του ατόμου», αλλά αποτέλεσμα των εμποδίων που βάζει η κοινωνία:
+              μη προσβάσιμα κτίρια, έλλειψη ενημέρωσης, στερεότυπα και διακρίσεις.
+            </p>
+            <p>
+              Μέσα από αυτό το σύντομο quiz θα δούμε
+              καθημερινές δυσκολίες που συναντούν τα άτομα με αναπηρία στην Ελλάδα
+              και απλούς τρόπους με τους οποίους μπορούμε όλοι να στηρίξουμε την ισότητα, την προσβασιμότητα και τον σεβασμό.
+            </p>
+          `,
+          languageNotesSummary: `Πολιτικά ορθή γλώσσα: λέμε / δεν λέμε`,
+          languageNotesBodyHTML: `
+            <p>Η γλώσσα που χρησιμοποιούμε μπορεί να πληγώσει ή να στηρίξει. Μερικά παραδείγματα:</p>
+            <ul>
+              <li>
+                Μη ορθή έκφραση:
+                <span class="bad-phrase">«ανάπηρος»</span>,
+                <span class="bad-phrase">«καημένος»</span>,
+                <span class="bad-phrase">«καθυστέρηση»</span>.
+                Προτιμάμε:
+                <span class="good-phrase">«άτομο με αναπηρία»</span>
+                ή πιο συγκεκριμένα
+                <span class="good-phrase">«άτομο με κινητική/νοητική/αισθητηριακή αναπηρία»</span>.
+              </li>
+              <li>
+                Μη ορθή έκφραση:
+                <span class="bad-phrase">«κανονικός άνθρωπος»</span>.
+                Προτιμάμε:
+                <span class="good-phrase">«άτομο χωρίς αναπηρία»</span>.
+                Κανείς δεν είναι «κανονικός» ή «μη κανονικός»· όλοι είμαστε διαφορετικοί.
+              </li>
+              <li>
+                Μη ορθή φράση:
+                <span class="bad-phrase">«είναι καθηλωμένος σε καροτσάκι»</span>.
+                Προτιμάμε:
+                <span class="good-phrase">«χρησιμοποιεί αναπηρικό αμαξίδιο»</span>.
+                Το αμαξίδιο είναι μέσο ελευθερίας και μετακίνησης, όχι «φυλακή».
+              </li>
+              <li>
+                Μη ορθή έκφραση:
+                <span class="bad-phrase">«αυτιστικό παιδί»</span> ως η μόνη ταυτότητα.
+                Προτιμάμε:
+                <span class="good-phrase">«παιδί στο φάσμα του αυτισμού»</span>
+                ή απλά να χρησιμοποιούμε το όνομα του παιδιού.
+              </li>
+              <li>
+                Θυμόμαστε:
+                κάποιοι ενήλικες μπορεί να προτιμούν να αυτοπροσδιορίζονται ως
+                <span class="good-phrase">«ανάπηροι»</span> ή
+                <span class="good-phrase">«αυτιστικοί»</span>.
+                Σεβόμαστε πάντα πώς ο ίδιος ο άνθρωπος θέλει να μιλά για τον εαυτό του.
+                Στην τάξη όμως χρησιμοποιούμε γενικά εκφράσεις που βάζουν πρώτα το άτομο.
+              </li>
+            </ul>
+          `,
+          ideasSummary: `Ιδέες για δράση στο σχολείο μας`,
+          ideasBodyHTML: `
+            <ul>
+              <li>Δημιουργούμε ομάδες «συμμαθητής-υποστηρικτής», ώστε κανείς να μη μένει μόνος στο διάλειμμα.</li>
+              <li>Ελέγχουμε μαζί με τη διεύθυνση πόσο προσβάσιμα είναι τα κτίρια, οι ράμπες, οι τουαλέτες και οι ηλεκτρονικές πλατφόρμες του σχολείου.</li>
+              <li>Οργανώνουμε αφίσες, βίντεο ή μικρές παρουσιάσεις με μηνύματα σεβασμού στη διαφορετικότητα και στις διαφορετικές ικανότητες.</li>
+              <li>Προσέχουμε τη γλώσσα που χρησιμοποιούμε και διορθώνουμε ευγενικά στερεότυπα ή προσβλητικές εκφράσεις, π.χ. προτιμάμε «άτομα με αναπηρία».</li>
+              <li>Συμμετέχουμε ή σχεδιάζουμε δράσεις με συλλόγους ατόμων με αναπηρία, τον δήμο ή άλλους φορείς για τα δικαιώματα και την προσβασιμότητα.</li>
+              <li>
+                Ενημερωνόμαστε για την Εθνική Στρατηγική για τα Δικαιώματα των Ατόμων με Αναπηρία 2024–2030
+                «<a href="https://www.amea.gov.gr/strategy/strategy-2024-2030" target="_blank" rel="noopener noreferrer">
+                  Μια Ελλάδα με Όλους για Όλους
+                </a>»
+                και συζητάμε τι σημαίνει αυτό για το σχολείο μας.
+              </li>
+            </ul>
+          `,
+          ws1Title: `Στοιχεία μαθητή/ομάδας`,
+          ws1LabelName: `Ονοματεπώνυμο:`,
+          ws1LabelClass: `Τμήμα:`,
+          ws1LabelGroup: `Ομάδα (μέλη):`,
+          ws1LabelDate: `Ημερομηνία:`,
+
+          ws2Title: `Μέρος Α – Τι έμαθα από το quiz`,
+          wsQ1Text: `1. Γράψε τρία πράγματα που έμαθες από το quiz για την αναπηρία και τα δικαιώματα των ατόμων με αναπηρία:`,
+          wsQ2Text: `2. Ποια δύο εμπόδια της καθημερινότητας (στον δρόμο, στο σχολείο, στην πόλη) σου έκαναν μεγαλύτερη εντύπωση; Γιατί;`,
+          wsQ2Obst1Label: `Εμπόδιο 1:`,
+          wsQ2Why1Label: `Γιατί;`,
+          wsQ2Obst2Label: `Εμπόδιο 2:`,
+          wsQ2Why2Label: `Γιατί;`,
+          wsQ3Text: `3. Γράψε δύο τρόπους με τους οποίους μπορούμε να στηρίξουμε τα άτομα με αναπηρία στην καθημερινή ζωή:`,
+          wsQ3Way1Label: `Τρόπος 1:`,
+          wsQ3Way2Label: `Τρόπος 2:`,
+
+          ws3Title: `Μέρος Β – Η γλώσσα που χρησιμοποιούμε`,
+          wsQ4Text: `4. Συμπλήρωσε τον πίνακα «Δεν λέμε / Λέμε». Για κάθε σειρά, συμπλήρωσε μια πιο σωστή φράση.`,
+          wsQ4Th1: `Δεν λέμε (μη ορθή φράση)`,
+          wsQ4Th2: `Λέμε (πιο σεβαστική φράση)`,
+          wsQ5Text: `5. Διάλεξε ΜΙΑ από τις παραπάνω «μη ορθές» φράσεις.`,
+          wsQ5PhraseLabel: `Φράση:`,
+          wsQ5ExplainLabel: `Εξήγησε:`,
+
+          ws4Title: `Μέρος Γ – Το σχολείο μας πιο προσβάσιμο`,
+          wsQ6Text: `6. Βρείτε τρεις χώρους του σχολείου που θεωρείτε ότι είναι ήδη σχετικά προσβάσιμοι ή φιλικοί για άτομα με αναπηρία (κινητική, αισθητηριακή, μαθησιακή):`,
+          wsQ6Line1Label: `1) Χώρος / Τι βοηθά:`,
+          wsQ6Line2Label: `2) Χώρος / Τι βοηθά:`,
+          wsQ6Line3Label: `3) Χώρος / Τι βοηθά:`,
+
+          wsQ7Text: `7. Βρείτε τρία σημεία που χρειάζονται βελτίωση (ράμπες, σκάλες, τουαλέτες, ήχοι, φωτισμός, ψηφιακό υλικό κ.λπ.):`,
+          wsQ7Line1Label: `1) Σημείο / Τι δυσκολεύει:`,
+          wsQ7Line2Label: `2) Σημείο / Τι δυσκολεύει:`,
+          wsQ7Line3Label: `3) Σημείο / Τι δυσκολεύει:`,
+
+          wsQ8Text: `8. Προτείνετε τρεις συγκεκριμένες δράσεις που θα μπορούσε να κάνει το σχολείο σας (μαθητές, εκπαιδευτικοί, διεύθυνση) για να γίνει πιο συμπεριληπτικό:`,
+          wsQ8Action1Label: `Δράση 1:`,
+          wsQ8Action2Label: `Δράση 2:`,
+          wsQ8Action3Label: `Δράση 3:`,
+
+          ws5Title: `Μέρος Δ – Προσωπική δέσμευση`,
+          wsQ9Text1: `9. Γράψε μια προσωπική δέσμευση:`,
+          wsQ9Text2: `Τι μικρό αλλά σημαντικό πράγμα θα προσπαθήσεις εσύ να κάνεις από αύριο για να υπάρχει περισσότερος σεβασμός και συμπερίληψη για τα άτομα με αναπηρία;`,
+          wsQ9Prompt: `«Από αύριο θα προσπαθήσω να…»`,
+          wsNote: `(Μπορείς να μοιραστείς, αν θέλεις, τη δέσμευσή σου με την ομάδα ή την τάξη.)`,
+
+          instructionsHTML: `
+            <h2>Οδηγίες για εκπαιδευτικούς – 1 διδακτική ώρα</h2>
+            <p><strong>Στόχος:</strong> Ενημέρωση και ευαισθητοποίηση για τα δικαιώματα των ατόμων με αναπηρία, με έμφαση στην προσβασιμότητα και τη γλώσσα που χρησιμοποιούμε στο σχολείο.</p>
+
+            <p><strong>1. Σύντομη εισαγωγή (5’)</strong></p>
+            <ul>
+              <li>Ρωτήστε τους μαθητές τι γνωρίζουν για την 3η Δεκεμβρίου και τη λέξη «αναπηρία».</li>
+              <li>Διευκρινίστε ότι η αναπηρία δεν είναι «πρόβλημα του ατόμου», αλλά αποτέλεσμα εμποδίων που βάζει η κοινωνία (κτίρια, στάσεις, συμπεριφορές).</li>
+            </ul>
+
+            <p><strong>2. Διαδραστικό quiz στην ολομέλεια (15’–20’)</strong></p>
+            <ul>
+              <li>Προβάλετε την εφαρμογή με βιντεοπροβολέα.</li>
+              <li>Κάνετε το quiz όλοι μαζί: διαβάζετε την ερώτηση, ζητάτε πρώτα σχόλια/απόψεις και μετά επιλέγετε την απάντηση.</li>
+              <li>Σε κάθε feedback, σταματήστε για 1–2 λεπτά και συνδέστε το με παραδείγματα από το σχολείο, τη γειτονιά ή τα ΜΜΜ.</li>
+              <li>Δώστε ιδιαίτερη προσοχή στο κομμάτι για την πολιτικά ορθή γλώσσα (collapsible ενότητα «λέμε / δεν λέμε»).</li>
+            </ul>
+
+            <p><strong>3. Φύλλο εργασίας σε ομάδες (15’–20’)</strong></p>
+            <ul>
+              <li>Χωρίστε τους μαθητές σε μικρές ομάδες (3–4 άτομα) και μοιράστε το φύλλο εργασίας (εκτύπωση από το αντίστοιχο tab).</li>
+              <li>Ζητήστε τους να συμπληρώσουν κυρίως τα Μέρη Α, Β και Γ. Το Μέρος Δ (προσωπική δέσμευση) μπορεί να γίνει και ως ατομική εργασία.</li>
+              <li>Κυκλοφορήστε ανάμεσα στις ομάδες, βοηθώντας ιδιαίτερα στη διατύπωση πιο σεβαστικών φράσεων στη δραστηριότητα «Δεν λέμε / Λέμε».</li>
+            </ul>
+
+            <p><strong>4. Κλείσιμο – Μοίρασμα και δέσμευση (5’)</strong></p>
+            <ul>
+              <li>Ζητήστε από 2–3 ομάδες να μοιραστούν μία ιδέα για να γίνει το σχολείο πιο προσβάσιμο.</li>
+              <li>Ρωτήστε αν κάποιος/α θέλει να διαβάσει την προσωπική του/της δέσμευση.</li>
+              <li>Συνδέστε τα συμπεράσματα με τον κανονισμό του σχολείου ή το «συμβόλαιο τάξης» (σεβασμός, μη κοροϊδία, προσοχή στη γλώσσα).</li>
+            </ul>
+
+            <p><strong>5. Ευαισθησία σε μαθητές με αναπηρία στην τάξη</strong></p>
+            <ul>
+              <li>Αν στην τάξη υπάρχει μαθητής/τρια με αναπηρία, ενημερώστε τον/την εκ των προτέρων και ρωτήστε αν νιώθει άνετα με τη δραστηριότητα.</li>
+              <li>Μην ζητήσετε από τον/την ίδιο/α να «εκπροσωπήσει» όλα τα άτομα με αναπηρία ή να μοιραστεί κάτι προσωπικό, αν δεν το επιλέξει μόνος/η του.</li>
+              <li>Τονίστε ότι μιλάτε για δικαιώματα και προσβασιμότητα γενικά, όχι για να σχολιάσετε συγκεκριμένα άτομα.</li>
+            </ul>
+
+            <p class="ws-small-note">
+              Το υλικό μπορεί να επεκταθεί σε 2 διδακτικές ώρες, αν θέλετε περισσότερη συζήτηση για τις προτάσεις βελτίωσης του σχολείου ή δημιουργία αφίσας/συνθήματος για την Παγκόσμια Ημέρα Ατόμων με Αναπηρία.
+            </p>
+          `,
+          buttonNext: `Επόμενη ερώτηση ▶`,
+          buttonSeeResults: `Δες το αποτέλεσμα ▶`,
+          restartLabel: `🔁 Ξεκίνα ξανά`,
+          correctFeedback: `Μπράβο! Σωστή απάντηση.`,
+          incorrectFeedbackStart: `Η σωστή απάντηση είναι: «`,
+          incorrectFeedbackEnd: `».`,
+          footerText: `✨✍️ Δημιουργία: Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικών-Θεατρολόγος, Με την Επιφύλαξη Παντός Δικαιώματος ✍️✨`
+        },
+
+        en: {
+          badgeText: `3 December · International Day of Persons with Disabilities`,
+          headerTitle: `Quiz on Disability, Equality and Inclusion`,
+          headerSubtitle: `Do the quiz, discuss with your class and think how we can make society fairer and more accessible for everyone.`,
+          tabQuiz: `Quiz`,
+          tabWorksheet: `Worksheet`,
+          tabInstructions: `Teacher notes`,
+          printBtn: `🖨 Print / Save as PDF`,
+          themeToggleLabel: `Toggle light/dark background`,
+          langToggleLabel: `Switch language Greek / English`,
+          langToggleText: `🌍 Greek / English`,
+          quizIntroHTML: `
+            <p>
+              Disability is not a “problem of the individual” but the result of barriers created by society:
+              inaccessible buildings, lack of information, stereotypes and discrimination.
+            </p>
+            <p>
+              Through this short quiz we will look at everyday difficulties that disabled people face in Greece
+              and simple ways in which we can all support equality, accessibility and respect.
+            </p>
+          `,
+          languageNotesSummary: `Inclusive language: say / don’t say`,
+          languageNotesBodyHTML: `
+            <p>The words we use can hurt or support. Some examples:</p>
+            <ul>
+              <li>
+                Not appropriate:
+                <span class="bad-phrase">“cripple”</span>,
+                <span class="bad-phrase">“poor thing”</span>,
+                or talking about “retarded”.
+                Prefer:
+                <span class="good-phrase">“person with a disability”</span>
+                or more specific
+                <span class="good-phrase">“person with a physical / intellectual / sensory disability”</span>.
+              </li>
+              <li>
+                Not appropriate:
+                <span class="bad-phrase">“normal person”</span>.
+                Prefer:
+                <span class="good-phrase">“person without a disability”</span>.
+                No one is “normal” or “not normal”; we are all different.
+              </li>
+              <li>
+                Not appropriate:
+                <span class="bad-phrase">“confined to a wheelchair”</span>.
+                Prefer:
+                <span class="good-phrase">“uses a wheelchair”</span>.
+                A wheelchair is a means of freedom and mobility, not a “prison”.
+              </li>
+              <li>
+                Not appropriate:
+                <span class="bad-phrase">“autistic kid”</span> as their only identity.
+                Prefer:
+                <span class="good-phrase">“child on the autism spectrum”</span>
+                – or simply use the child’s name.
+              </li>
+              <li>
+                Remember:
+                some adults may prefer to self-identify as
+                <span class="good-phrase">“disabled”</span> or
+                <span class="good-phrase">“autistic”</span>.
+                We always respect how a person wants to talk about themselves.
+                In class, however, we usually use phrases that put the person first.
+              </li>
+            </ul>
+          `,
+          ideasSummary: `Ideas for action in our school`,
+          ideasBodyHTML: `
+            <ul>
+              <li>Create “student-ally” groups so that no one is left alone during break time.</li>
+              <li>Check together with the head teacher how accessible the buildings, ramps, toilets and online platforms of the school are.</li>
+              <li>Design posters, videos or short presentations with messages of respect for diversity and different abilities.</li>
+              <li>Pay attention to everyday language and gently correct stereotypes or offensive expressions, e.g. prefer “persons with disabilities”.</li>
+              <li>Take part in or plan activities with DPOs (Disabled People’s Organisations), the municipality or other bodies about rights and accessibility.</li>
+              <li>
+                Learn about the National Strategy on the Rights of Persons with Disabilities 2024–2030
+                “<a href="https://www.amea.gov.gr/strategy/strategy-2024-2030" target="_blank" rel="noopener noreferrer">
+                  Μια Ελλάδα με Όλους για Όλους
+                </a>”
+                and discuss what this could mean for your school.
+              </li>
+            </ul>
+          `,
+          ws1Title: `Student / group details`,
+          ws1LabelName: `Full name:`,
+          ws1LabelClass: `Class:`,
+          ws1LabelGroup: `Group (members):`,
+          ws1LabelDate: `Date:`,
+
+          ws2Title: `Part A – What I learned from the quiz`,
+          wsQ1Text: `1. Write three things you learned from the quiz about disability and the rights of persons with disabilities:`,
+          wsQ2Text: `2. Which two everyday barriers (in the street, at school, in the city) made the biggest impression on you? Why?`,
+          wsQ2Obst1Label: `Barrier 1:`,
+          wsQ2Why1Label: `Why?`,
+          wsQ2Obst2Label: `Barrier 2:`,
+          wsQ2Why2Label: `Why?`,
+          wsQ3Text: `3. Write two ways in which we can support disabled people in everyday life:`,
+          wsQ3Way1Label: `Way 1:`,
+          wsQ3Way2Label: `Way 2:`,
+
+          ws3Title: `Part B – The language we use`,
+          wsQ4Text: `4. Complete the “We don’t say / We say” table. For each line, write a more respectful phrase.`,
+          wsQ4Th1: `We don’t say (inappropriate phrase)`,
+          wsQ4Th2: `We say (more respectful phrase)`,
+          wsQ5Text: `5. Choose ONE of the “not appropriate” phrases above.`,
+          wsQ5PhraseLabel: `Phrase:`,
+          wsQ5ExplainLabel: `Explain:`,
+
+          ws4Title: `Part C – Making our school more accessible`,
+          wsQ6Text: `6. Find three places in your school that are already quite accessible or friendly for disabled students (physical, sensory, learning):`,
+          wsQ6Line1Label: `1) Place / What helps:`,
+          wsQ6Line2Label: `2) Place / What helps:`,
+          wsQ6Line3Label: `3) Place / What helps:`,
+
+          wsQ7Text: `7. Find three places that need improvement (ramps, stairs, toilets, noise, light, digital material, etc.):`,
+          wsQ7Line1Label: `1) Place / What is difficult:`,
+          wsQ7Line2Label: `2) Place / What is difficult:`,
+          wsQ7Line3Label: `3) Place / What is difficult:`,
+
+          wsQ8Text: `8. Suggest three specific actions that your school (students, teachers, management) could do to become more inclusive:`,
+          wsQ8Action1Label: `Action 1:`,
+          wsQ8Action2Label: `Action 2:`,
+          wsQ8Action3Label: `Action 3:`,
+
+          ws5Title: `Part D – Personal commitment`,
+          wsQ9Text1: `9. Write a personal commitment:`,
+          wsQ9Text2: `What small but important thing will you try to do from tomorrow so there is more respect and inclusion for disabled people?`,
+          wsQ9Prompt: `“From tomorrow I will try to…”`,
+          wsNote: `(You may share your commitment with your group or the whole class if you wish.)`,
+
+          instructionsHTML: `
+            <h2>Teacher notes – 1 teaching hour</h2>
+            <p><strong>Aim:</strong> To inform and raise awareness about the rights of persons with disabilities, focusing on accessibility and the language we use at school.</p>
+
+            <p><strong>1. Short introduction (5’)</strong></p>
+            <ul>
+              <li>Ask students what they know about 3 December and the word “disability”.</li>
+              <li>Explain that disability is not a “problem of the individual” but a result of barriers created by society (buildings, attitudes, behaviour).</li>
+            </ul>
+
+            <p><strong>2. Interactive quiz with the whole class (15–20’)</strong></p>
+            <ul>
+              <li>Project the application with a data projector.</li>
+              <li>Do the quiz together: read the question, ask for comments first and then choose the answer.</li>
+              <li>After each feedback, pause for 1–2 minutes and connect it with examples from school, the neighbourhood or public transport.</li>
+              <li>Pay special attention to the “say / don’t say” language section.</li>
+            </ul>
+
+            <p><strong>3. Worksheet in groups (15–20’)</strong></p>
+            <ul>
+              <li>Divide the class into small groups (3–4 students) and hand out the worksheet (printed from the relevant tab).</li>
+              <li>Ask them to complete mainly Parts A, B and C. Part D (personal commitment) can also be done individually.</li>
+              <li>Walk around the room and support students particularly with more respectful wording in the “We don’t say / We say” activity.</li>
+            </ul>
+
+            <p><strong>4. Closing – Sharing and commitment (5’)</strong></p>
+            <ul>
+              <li>Invite 2–3 groups to share one idea for making the school more accessible.</li>
+              <li>Ask if anyone would like to read their personal commitment.</li>
+              <li>Connect the conclusions with the school rules or the “class contract” (respect, no bullying, careful language).</li>
+            </ul>
+
+            <p><strong>5. Sensitivity when disabled students are in the class</strong></p>
+            <ul>
+              <li>If there is a disabled student in the class, inform them in advance and ask if they feel comfortable with the activity.</li>
+              <li>Do not ask them to “represent” all disabled people or to share personal information unless they choose to do so.</li>
+              <li>Emphasise that you are talking about rights and accessibility in general, not about specific individuals.</li>
+            </ul>
+
+            <p class="ws-small-note">
+              The material can easily be extended to two teaching hours if you want more time for discussing improvement proposals or for creating posters / slogans for the International Day of Persons with Disabilities.
+            </p>
+          `,
+          buttonNext: `Next question ▶`,
+          buttonSeeResults: `See results ▶`,
+          restartLabel: `🔁 Restart`,
+          correctFeedback: `Well done! Correct answer.`,
+          incorrectFeedbackStart: `The correct answer is: “`,
+          incorrectFeedbackEnd: `”.`,
+          footerText: `✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨`
+        }
+      };
+
+      /* DOM references ------------------------------------------ */
+
+      const badgeEl = document.querySelector('.badge');
+      const headerTitleEl = document.querySelector('h1');
+      const headerSubtitleEl = document.querySelector('.header-subtitle');
+
+      const tabQuizBtn = document.getElementById('tabQuiz');
+      const tabWorksheetBtn = document.getElementById('tabWorksheet');
+      const tabInstructionsBtn = document.getElementById('tabInstructions');
+
+      const quizView = document.getElementById('quizView');
+      const worksheetView = document.getElementById('worksheetView');
+      const instructionsView = document.getElementById('instructionsView');
+
+      const quizIntroEl = document.getElementById('quizIntro');
+      const languageNotesSummaryEl = document.getElementById('languageNotesSummary');
+      const languageNotesBodyEl = document.getElementById('languageNotesBody');
+      const ideasSummaryEl = document.getElementById('ideasSummary');
+      const ideasBodyEl = document.getElementById('ideasBody');
+
+      const printWorksheetBtn = document.getElementById('printWorksheetBtn');
+      const instructionsSection = document.getElementById('instructionsSection');
+
+      const ws1Title = document.getElementById('ws1_title');
+      const ws1LabelName = document.getElementById('ws1_label_name');
+      const ws1LabelClass = document.getElementById('ws1_label_class');
+      const ws1LabelGroup = document.getElementById('ws1_label_group');
+      const ws1LabelDate = document.getElementById('ws1_label_date');
+
+      const ws2Title = document.getElementById('ws2_title');
+      const wsQ1Text = document.getElementById('ws_q1_text');
+      const wsQ2Text = document.getElementById('ws_q2_text');
+      const wsQ2Obst1Label = document.getElementById('ws_q2_obst1_label');
+      const wsQ2Why1Label = document.getElementById('ws_q2_why1_label');
+      const wsQ2Obst2Label = document.getElementById('ws_q2_obst2_label');
+      const wsQ2Why2Label = document.getElementById('ws_q2_why2_label');
+      const wsQ3Text = document.getElementById('ws_q3_text');
+      const wsQ3Way1Label = document.getElementById('ws_q3_way1_label');
+      const wsQ3Way2Label = document.getElementById('ws_q3_way2_label');
+
+      const ws3Title = document.getElementById('ws3_title');
+      const wsQ4Text = document.getElementById('ws_q4_text');
+      const wsQ4Th1 = document.getElementById('ws_q4_th1');
+      const wsQ4Th2 = document.getElementById('ws_q4_th2');
+      const wsQ5Text = document.getElementById('ws_q5_text');
+      const wsQ5PhraseLabel = document.getElementById('ws_q5_phrase_label');
+      const wsQ5ExplainLabel = document.getElementById('ws_q5_explain_label');
+
+      const ws4Title = document.getElementById('ws4_title');
+      const wsQ6Text = document.getElementById('ws_q6_text');
+      const wsQ6Line1Label = document.getElementById('ws_q6_line1_label');
+      const wsQ6Line2Label = document.getElementById('ws_q6_line2_label');
+      const wsQ6Line3Label = document.getElementById('ws_q6_line3_label');
+      const wsQ7Text = document.getElementById('ws_q7_text');
+      const wsQ7Line1Label = document.getElementById('ws_q7_line1_label');
+      const wsQ7Line2Label = document.getElementById('ws_q7_line2_label');
+      const wsQ7Line3Label = document.getElementById('ws_q7_line3_label');
+      const wsQ8Text = document.getElementById('ws_q8_text');
+      const wsQ8Action1Label = document.getElementById('ws_q8_action1_label');
+      const wsQ8Action2Label = document.getElementById('ws_q8_action2_label');
+      const wsQ8Action3Label = document.getElementById('ws_q8_action3_label');
+
+      const ws5Title = document.getElementById('ws5_title');
+      const wsQ9Text1 = document.getElementById('ws_q9_text1');
+      const wsQ9Text2 = document.getElementById('ws_q9_text2');
+      const wsQ9Prompt = document.getElementById('ws_q9_prompt');
+      const wsNote = document.getElementById('ws_note');
+
+      const questionText = document.getElementById('questionText');
+      const optionsContainer = document.getElementById('optionsContainer');
+      const feedback = document.getElementById('feedback');
+      const nextButton = document.getElementById('nextButton');
+      const restartButton = document.getElementById('restartButton');
+      const questionCounter = document.getElementById('questionCounter');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const themeToggleBtn = document.getElementById('themeToggle');
+      const langToggleBtn = document.getElementById('langToggle');
+
+      const footerEl = document.getElementById('pageFooter');
+
+      let currentIndex = 0;
+      let score = 0;
+      let hasAnsweredCurrent = false;
+
+      function applyLanguage() {
+        const t = uiTexts[currentLang];
+
+        document.documentElement.lang = currentLang === 'el' ? 'el' : 'en';
+
+        badgeEl.textContent = t.badgeText;
+        headerTitleEl.textContent = t.headerTitle;
+        headerSubtitleEl.textContent = t.headerSubtitle;
+
+        tabQuizBtn.textContent = t.tabQuiz;
+        tabWorksheetBtn.textContent = t.tabWorksheet;
+        tabInstructionsBtn.textContent = t.tabInstructions;
+
+        printWorksheetBtn.textContent = t.printBtn;
+
+        themeToggleBtn.setAttribute('aria-label', t.themeToggleLabel);
+        langToggleBtn.setAttribute('aria-label', t.langToggleLabel);
+        langToggleBtn.textContent = t.langToggleText;
+
+        quizIntroEl.innerHTML = t.quizIntroHTML;
+        languageNotesSummaryEl.textContent = t.languageNotesSummary;
+        languageNotesBodyEl.innerHTML = t.languageNotesBodyHTML;
+
+        ideasSummaryEl.textContent = t.ideasSummary;
+        ideasBodyEl.innerHTML = t.ideasBodyHTML;
+
+        ws1Title.textContent = t.ws1Title;
+        ws1LabelName.textContent = t.ws1LabelName;
+        ws1LabelClass.textContent = t.ws1LabelClass;
+        ws1LabelGroup.textContent = t.ws1LabelGroup;
+        ws1LabelDate.textContent = t.ws1LabelDate;
+
+        ws2Title.textContent = t.ws2Title;
+        wsQ1Text.textContent = t.wsQ1Text;
+        wsQ2Text.textContent = t.wsQ2Text;
+        wsQ2Obst1Label.textContent = t.wsQ2Obst1Label;
+        wsQ2Why1Label.textContent = t.wsQ2Why1Label;
+        wsQ2Obst2Label.textContent = t.wsQ2Obst2Label;
+        wsQ2Why2Label.textContent = t.wsQ2Why2Label;
+        wsQ3Text.textContent = t.wsQ3Text;
+        wsQ3Way1Label.textContent = t.wsQ3Way1Label;
+        wsQ3Way2Label.textContent = t.wsQ3Way2Label;
+
+        ws3Title.textContent = t.ws3Title;
+        wsQ4Text.textContent = t.wsQ4Text;
+        wsQ4Th1.textContent = t.wsQ4Th1;
+        wsQ4Th2.textContent = t.wsQ4Th2;
+        wsQ5Text.textContent = t.wsQ5Text;
+        wsQ5PhraseLabel.textContent = t.wsQ5PhraseLabel;
+        wsQ5ExplainLabel.textContent = t.wsQ5ExplainLabel;
+
+        ws4Title.textContent = t.ws4Title;
+        wsQ6Text.textContent = t.wsQ6Text;
+        wsQ6Line1Label.textContent = t.wsQ6Line1Label;
+        wsQ6Line2Label.textContent = t.wsQ6Line2Label;
+        wsQ6Line3Label.textContent = t.wsQ6Line3Label;
+        wsQ7Text.textContent = t.wsQ7Text;
+        wsQ7Line1Label.textContent = t.wsQ7Line1Label;
+        wsQ7Line2Label.textContent = t.wsQ7Line2Label;
+        wsQ7Line3Label.textContent = t.wsQ7Line3Label;
+        wsQ8Text.textContent = t.wsQ8Text;
+        wsQ8Action1Label.textContent = t.wsQ8Action1Label;
+        wsQ8Action2Label.textContent = t.wsQ8Action2Label;
+        wsQ8Action3Label.textContent = t.wsQ8Action3Label;
+
+        ws5Title.textContent = t.ws5Title;
+        wsQ9Text1.textContent = t.wsQ9Text1;
+        wsQ9Text2.textContent = t.wsQ9Text2;
+        wsQ9Prompt.textContent = t.wsQ9Prompt;
+        wsNote.textContent = t.wsNote;
+
+        instructionsSection.innerHTML = t.instructionsHTML;
+
+        restartButton.textContent = t.restartLabel;
+
+        footerEl.textContent = t.footerText;
+
+        updateStatusBar();
+      }
+
+      function updateStatusBar() {
+        const total = quizData[currentLang].length;
+        if (currentLang === 'el') {
+          questionCounter.textContent = `Ερώτηση ${currentIndex + 1} από ${total}`;
+          scoreDisplay.textContent = `Σκορ: ${score}/${total}`;
+        } else {
+          questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
+          scoreDisplay.textContent = `Score: ${score}/${total}`;
+        }
+      }
+
+      function renderQuestion() {
+        const qList = quizData[currentLang];
+        const q = qList[currentIndex];
+        const t = uiTexts[currentLang];
+
+        hasAnsweredCurrent = false;
+        feedback.textContent = '';
+        nextButton.disabled = true;
+
+        const total = qList.length;
+        nextButton.textContent = currentIndex === total - 1
+          ? t.buttonSeeResults
+          : t.buttonNext;
+
+        questionText.textContent = q.question;
+        optionsContainer.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-button';
+          btn.textContent = opt;
+          btn.dataset.index = String(index);
+          btn.addEventListener('click', handleOptionClick);
+          optionsContainer.appendChild(btn);
+        });
+
+        restartButton.style.display = 'none';
+        nextButton.style.display = 'inline-flex';
+        updateStatusBar();
+      }
+
+      function handleOptionClick(event) {
+        if (hasAnsweredCurrent) return;
+        hasAnsweredCurrent = true;
+
+        const t = uiTexts[currentLang];
+        const selectedButton = event.currentTarget;
+        const selectedIndex = Number(selectedButton.dataset.index);
+        const q = quizData[currentLang][currentIndex];
+        const isCorrect = selectedIndex === q.correct;
+
+        if (isCorrect) {
+          score++;
+        }
+
+        const optionButtons = optionsContainer.querySelectorAll('.option-button');
+        optionButtons.forEach(btn => {
+          const idx = Number(btn.dataset.index);
+          btn.disabled = true;
+          if (idx === q.correct) {
+            btn.classList.add('correct');
+          }
+          if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add('incorrect');
+          }
+        });
+
+        const baseMessage = isCorrect
+          ? t.correctFeedback
+          : t.incorrectFeedbackStart + q.options[q.correct] + t.incorrectFeedbackEnd;
+
+        feedback.textContent = baseMessage + ' ' + q.explanation;
+        nextButton.disabled = false;
+        updateStatusBar();
+      }
+
+      function showFinalResults() {
+        const total = quizData[currentLang].length;
+        const percentage = Math.round((score / total) * 100);
+
+        optionsContainer.innerHTML = '';
+
+        if (currentLang === 'el') {
+          questionText.textContent = 'Τελικό αποτέλεσμα';
+
+          let message = '';
+          if (percentage === 100) {
+            message = 'Εξαιρετική δουλειά! Έχεις πολύ καλή εικόνα για τα δικαιώματα και την καθημερινότητα των ατόμων με αναπηρία.';
+          } else if (percentage >= 70) {
+            message = 'Μπράβο! Ξέρεις ήδη πολλά. Συνέχισε να ενημερώνεσαι και να μιλάς με σεβασμό και ενσυναίσθηση.';
+          } else {
+            message = 'Καλή αρχή! Μπορείς να ξανακάνεις το quiz και να συζητήσεις στην τάξη για όσα έμαθες.';
+          }
+
+          feedback.innerHTML = `
+            <p>Απάντησες σωστά σε <strong>${score}</strong> από τις <strong>${total}</strong> ερωτήσεις (${percentage}%).</p>
+            <p>${message}</p>
+            <p>Θυμήσου: η αναπηρία δεν είναι πρόβλημα του ατόμου, αλλά εμπόδιο που δημιουργεί η κοινωνία όταν δεν είναι προσβάσιμη.</p>
+          `;
+        } else {
+          questionText.textContent = 'Final result';
+
+          let message = '';
+          if (percentage === 100) {
+            message = 'Excellent work! You have a very good picture of disabled people’s rights and everyday life.';
+          } else if (percentage >= 70) {
+            message = 'Well done! You already know a lot. Keep learning and speaking with respect and empathy.';
+          } else {
+            message = 'Good start! You can repeat the quiz and discuss what you learned with your class.';
+          }
+
+          feedback.innerHTML = `
+            <p>You answered <strong>${score}</strong> out of <strong>${total}</strong> questions correctly (${percentage}%).</p>
+            <p>${message}</p>
+            <p>Remember: disability is not a problem of the person, but a barrier created when society is not accessible.</p>
+          `;
+        }
+
+        nextButton.style.display = 'none';
+        restartButton.style.display = 'inline-flex';
+      }
+
+      nextButton.addEventListener('click', function () {
+        const total = quizData[currentLang].length;
+        if (currentIndex < total - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showFinalResults();
+        }
+      });
+
+      restartButton.addEventListener('click', function () {
+        currentIndex = 0;
+        score = 0;
+        renderQuestion();
+      });
+
+      themeToggleBtn.addEventListener('click', function () {
+        if (document.body.classList.contains('dark-theme')) {
+          document.body.classList.remove('dark-theme');
+          document.body.classList.add('light-theme');
+        } else {
+          document.body.classList.remove('light-theme');
+          document.body.classList.add('dark-theme');
+        }
+      });
+
+      langToggleBtn.addEventListener('click', function () {
+        currentLang = currentLang === 'el' ? 'en' : 'el';
+        score = 0;
+        currentIndex = 0;
+        applyLanguage();
+        renderQuestion();
+        showTab('quiz');
+      });
+
+      function showTab(tabName) {
+        if (tabName === 'quiz') {
+          quizView.hidden = false;
+          worksheetView.hidden = true;
+          instructionsView.hidden = true;
+
+          tabQuizBtn.classList.add('active');
+          tabWorksheetBtn.classList.remove('active');
+          tabInstructionsBtn.classList.remove('active');
+        } else if (tabName === 'worksheet') {
+          quizView.hidden = true;
+          worksheetView.hidden = false;
+          instructionsView.hidden = true;
+
+          tabWorksheetBtn.classList.add('active');
+          tabQuizBtn.classList.remove('active');
+          tabInstructionsBtn.classList.remove('active');
+        } else {
+          quizView.hidden = true;
+          worksheetView.hidden = true;
+          instructionsView.hidden = false;
+
+          tabInstructionsBtn.classList.add('active');
+          tabQuizBtn.classList.remove('active');
+          tabWorksheetBtn.classList.remove('active');
+        }
+      }
+
+      tabQuizBtn.addEventListener('click', function () {
+        showTab('quiz');
+      });
+
+      tabWorksheetBtn.addEventListener('click', function () {
+        showTab('worksheet');
+      });
+
+      tabInstructionsBtn.addEventListener('click', function () {
+        showTab('instructions');
+      });
+
+      printWorksheetBtn.addEventListener('click', function () {
+        showTab('worksheet');
+        window.print();
+      });
+
+      // Εκκίνηση
+      applyLanguage();
+      renderQuestion();
+      showTab('quiz');
+    });
+  </script>
+</body>
+</html>
